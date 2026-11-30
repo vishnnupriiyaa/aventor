@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --aventor-blush: #fad1da;
+    --aventor-header: #ffc4d2;
+    --aventor-rose: #f4729e;
+    --aventor-berry: #7a1032;
+    --aventor-ink: #160c10;
+  }
+
+  body {
+    background-color: #fad1da;
+    color: #160c10;
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    margin: 0;
+  }
+
+  h1, h2, .font-serif-display {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  .font-display-sans {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-tabular {
+    font-family: "JetBrains Mono", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.aventor-card-shadow {
+  box-shadow: 0 10px 28px -6px rgba(155, 58, 86, 0.22), 0 2px 8px -2px rgba(155, 58, 86, 0.12);
+}
+
+.aventor-tile-shadow {
+  box-shadow: 0 6px 18px -4px rgba(155, 58, 86, 0.2), 0 2px 6px -1px rgba(155, 58, 86, 0.1);
+}
+
+.aventor-confetti-bg {
+  background-color: #fad1da;
+  background-image:
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.65) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 82% 24%, rgba(255, 255, 255, 0.55) 0 2.5px, transparent 3px),
+    radial-gradient(circle at 28% 76%, rgba(255, 255, 255, 0.6) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 67% 84%, rgba(255, 255, 255, 0.5) 0 2px, transparent 2.5px),
+    radial-gradient(circle at 92% 68%, rgba(255, 255, 255, 0.65) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 8% 55%, rgba(255, 255, 255, 0.5) 0 2.5px, transparent 3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
