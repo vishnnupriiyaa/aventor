@@ -6,7 +6,12 @@ import { HomePage } from './components/HomePage';
 import { LanguageDemoNoticePage, LanguageSelectorPage } from './components/LanguagePages';
 import { PricingAndScamSection } from './components/PricingAndScamSection';
 import { TopBar } from './components/TopBar';
-import { DEFAULT_FALLBACK_EVENTS } from './data/aventorData';
+import { YourNextEventSlide } from './components/YourNextEventSlide';
+import {
+  DEFAULT_FALLBACK_EVENTS,
+  LocalEventItem,
+  NEW_EVENT_DRAFT_TEMPLATE,
+} from './data/aventorData';
 import { EventItem, LanguageOption, PageView, PlanTier, UserProfile } from './types';
 
 export default function App() {
@@ -18,6 +23,7 @@ export default function App() {
 
   const [events, setEvents] = useState<EventItem[]>(DEFAULT_FALLBACK_EVENTS);
   const [activeEventId, setActiveEventId] = useState<string>(DEFAULT_FALLBACK_EVENTS[0].id);
+  const [pendingAiPrompt, setPendingAiPrompt] = useState<string | null>(null);
   const [foundingVendorsCount, setFoundingVendorsCount] = useState<number>(18);
 
   useEffect(() => {
@@ -125,7 +131,45 @@ export default function App() {
   };
 
   const handleOpenEventInAi = (eventId: string) => {
+    setPendingAiPrompt(null);
     setActiveEventId(eventId);
+    setActivePage('ai');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleStartNewEventInAi = () => {
+    setPendingAiPrompt(null);
+    const freshDraft = structuredClone(NEW_EVENT_DRAFT_TEMPLATE);
+    setEvents((prev) => {
+      const withoutOldDraft = prev.filter((e) => e.id !== 'evt-new-draft');
+      return [...withoutOldDraft, freshDraft];
+    });
+    setActiveEventId('evt-new-draft');
+    setActivePage('ai');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handlePlanFromNextEvent = (preset: LocalEventItem) => {
+    const presetDraft: EventItem = {
+      ...structuredClone(NEW_EVENT_DRAFT_TEMPLATE),
+      name: `${preset.title} (AI Draft)`,
+      invitation: {
+        ...NEW_EVENT_DRAFT_TEMPLATE.invitation,
+        eventType: preset.category,
+        title: preset.title,
+        subtitle: 'INSPIRED BY YOUR NEXT EVENT',
+        hostLine: 'DESIGNED WITH AVIE AI',
+        dateLabel: preset.date.toUpperCase(),
+        venueLine: preset.place,
+        themeTone: preset.themeTone,
+      },
+    };
+    setEvents((prev) => {
+      const withoutOldDraft = prev.filter((e) => e.id !== 'evt-new-draft');
+      return [...withoutOldDraft, presetDraft];
+    });
+    setActiveEventId('evt-new-draft');
+    setPendingAiPrompt(preset.aiPrompt);
     setActivePage('ai');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -157,6 +201,7 @@ export default function App() {
             user={user}
             foundingVendorsCount={foundingVendorsCount}
             onOpenEventInAi={handleOpenEventInAi}
+            onStartNewEventInAi={handleStartNewEventInAi}
             onNavigate={handleNavigate}
             onSelectOtherLanguage={handleSelectOtherLanguage}
             onSelectPlan={handleSelectPlan}
@@ -175,6 +220,10 @@ export default function App() {
             onSelectEvent={setActiveEventId}
             onUpdateEvent={handleUpdateEvent}
             onSaveNewEvent={handleSaveNewEvent}
+            onStartNewEvent={handleStartNewEventInAi}
+            onPlanFromNextEvent={handlePlanFromNextEvent}
+            pendingAiPrompt={pendingAiPrompt}
+            onClearPendingPrompt={() => setPendingAiPrompt(null)}
             user={user}
             initialPanel="avie"
           />
@@ -188,8 +237,18 @@ export default function App() {
             onSelectEvent={setActiveEventId}
             onUpdateEvent={handleUpdateEvent}
             onSaveNewEvent={handleSaveNewEvent}
+            onStartNewEvent={handleStartNewEventInAi}
+            onPlanFromNextEvent={handlePlanFromNextEvent}
             user={user}
             initialPanel="catering"
+          />
+        )}
+
+        {activePage === 'next-event' && (
+          <YourNextEventSlide
+            onBack={() => handleNavigate('home')}
+            onPlanWithAvie={handlePlanFromNextEvent}
+            onStartNewWithAvie={handleStartNewEventInAi}
           />
         )}
 

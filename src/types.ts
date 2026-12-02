@@ -5,6 +5,7 @@ export type PageView =
   | 'home'
   | 'ai'
   | 'explore'
+  | 'next-event'
   | 'pricing'
   | 'languages'
   | 'lang-demo-notice'

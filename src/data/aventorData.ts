@@ -264,13 +264,30 @@ export const GIFT_IDEAS_BY_EVENT: Record<string, Array<{ title: string; subtitle
   ],
 };
 
-export const LOCAL_AUSTIN_EVENTS = [
+export interface LocalEventItem {
+  id: string;
+  title: string;
+  date: string;
+  place: string;
+  tag: string;
+  category: 'Parties' | 'Tastings' | 'Galas';
+  description: string;
+  themeTone: 'pink-bows' | 'grad-sunset' | 'sage-lace' | 'disco-glam';
+  aiPrompt: string;
+  image: string;
+}
+
+export const LOCAL_AUSTIN_EVENTS: LocalEventItem[] = [
   {
     id: 'loc-1',
     title: 'Sunset Disco Rooftop Social',
     date: 'Friday · 8:00 PM',
     place: 'East 6th Rooftop Lounge, Austin',
     tag: 'Live DJ & Mirrorball Decor',
+    category: 'Parties',
+    description: 'Mirrorball lights, rooftop cocktails, and retro-pop vinyl sets overlooking downtown Austin.',
+    themeTone: 'disco-glam',
+    aiPrompt: 'Disco Rooftop Social: Mirrorball glam rooftop party in Austin at 8:00 PM with sparkling silver and pink vibes',
     image: DISCO_BALL_IMG,
   },
   {
@@ -279,6 +296,10 @@ export const LOCAL_AUSTIN_EVENTS = [
     date: 'Saturday · 6:30 PM',
     place: 'South Congress Courtyard, Austin',
     tag: 'Featured Aventor Vendors',
+    category: 'Tastings',
+    description: 'Sample seasonal grazing spreads, artisanal desserts, and signature mocktails from verified Austin caterers.',
+    themeTone: 'pink-bows',
+    aiPrompt: 'Candlelit Dinner Party: Intimate Austin supper club with blush florals, grazing boards, and warm candlelight',
     image: CATERING_SPREAD_IMG,
   },
   {
@@ -287,9 +308,46 @@ export const LOCAL_AUSTIN_EVENTS = [
     date: 'Sunday · 4:00 PM',
     place: 'Lake Travis Pavilion, Austin',
     tag: 'Open Venue Tour',
+    category: 'Galas',
+    description: 'Walk through lakeside willow ceremony aisles, draped floral arches, and sunset reception tablescapes.',
+    themeTone: 'sage-lace',
+    aiPrompt: 'Lakeside Garden Gala: Romantic outdoor celebration under weeping willows with vintage sage and lace styling',
     image: VENUE_GARDEN_IMG,
   },
+  {
+    id: 'loc-4',
+    title: 'Chandelier Ballroom Soiree',
+    date: 'Next Thursday · 7:30 PM',
+    place: 'Downtown Mezzanine Hall, Austin',
+    tag: 'Milestone Celebration',
+    category: 'Galas',
+    description: 'Draped silk canopies, crystal chandeliers, and champagne tower photo ops for birthdays or grad nights.',
+    themeTone: 'grad-sunset',
+    aiPrompt: 'Ballroom Milestone Party: Chic evening celebration under crystal chandeliers and draped canopies at 7:30 PM',
+    image: VENUE_BALLROOM_IMG,
+  },
 ];
+
+export const NEW_EVENT_DRAFT_TEMPLATE: EventItem = {
+  id: 'evt-new-draft',
+  ownerId: 'public',
+  name: 'New Event (AI Draft)',
+  invitation: {
+    eventType: 'Custom Celebration',
+    title: 'Your Next Celebration',
+    subtitle: 'DESIGNED WITH AVIE AI',
+    hostLine: 'TELL AVIE YOUR THEME TO PERSONALIZE',
+    dateLabel: 'PICK A DATE · AUSTIN, TX',
+    monthYear: 'October 2029',
+    dayNumber: '18',
+    timeLabel: '7:00 PM',
+    venueLine: 'Austin, TX',
+    rsvpLine: 'RSVP: +123-456-7890',
+    themeTone: 'disco-glam',
+  },
+  invitedContactIds: [],
+  notes: {},
+};
 
 export const DEFAULT_FALLBACK_EVENTS: EventItem[] = [
   {

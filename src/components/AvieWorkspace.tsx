@@ -6,6 +6,7 @@ import {
   Mail,
   MapPin,
   Mic,
+  Plus,
   RefreshCw,
   Search,
   Send,
@@ -16,6 +17,7 @@ import {
   Utensils,
   Gift,
 } from 'lucide-react';
+import { LocalEventItem } from '../data/aventorData';
 import { ChatMessage, EventItem, UserProfile, WorkspacePanel } from '../types';
 import { DiscoBallIcon } from './AventorEmblem';
 import { ExplorePanels } from './ExplorePanels';
@@ -27,6 +29,10 @@ interface AvieWorkspaceProps {
   onSelectEvent: (id: string) => void;
   onUpdateEvent: (updated: EventItem) => void;
   onSaveNewEvent: (newEvent: EventItem) => Promise<void> | void;
+  onStartNewEvent?: () => void;
+  onPlanFromNextEvent?: (preset: LocalEventItem) => void;
+  pendingAiPrompt?: string | null;
+  onClearPendingPrompt?: () => void;
   user: UserProfile | null;
   initialPanel?: WorkspacePanel;
 }
@@ -44,10 +50,15 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
   onSelectEvent,
   onUpdateEvent,
   onSaveNewEvent,
+  onStartNewEvent,
+  onPlanFromNextEvent,
+  pendingAiPrompt,
+  onClearPendingPrompt,
   user,
   initialPanel = 'avie',
 }) => {
   const activeEvent = events.find((e) => e.id === activeEventId) || events[0];
+  const isNewDraft = activeEvent.id === 'evt-new-draft';
   const [activePanel, setActivePanel] = useState<WorkspacePanel>(initialPanel);
   const [inputValue, setInputValue] = useState('');
   const [loadingAi, setLoadingAi] = useState(false);
@@ -57,6 +68,7 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
   const [likedMsgIds, setLikedMsgIds] = useState<Record<string, 'up' | 'down'>>({});
   const [savedToast, setSavedToast] = useState<string | null>(null);
   const chatScrollRef = useRef<HTMLDivElement | null>(null);
+  const triggeredPromptRef = useRef<string | null>(null);
 
   const displayName = user?.name.split(' ')[0] || 'Guest';
 
@@ -64,7 +76,9 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
     {
       id: 'avie-welcome',
       sender: 'avie',
-      text: `Welcome back ${displayName}, I'm Avie, your Avent Assistant! What event are we feeling today, so I can generate you a template!\n\nEvent Type:\nTheme:\nInformation to include:`,
+      text: isNewDraft
+        ? `Hi ${displayName}! Let's design a brand-new event from scratch with Avie AI. Tell me what you're celebrating below:\n\nEvent Type:\nTheme:\nInformation to include:`
+        : `Welcome back ${displayName}, I'm Avie, your Avent Assistant! What event are we feeling today, so I can generate you a template!\n\nEvent Type:\nTheme:\nInformation to include:`,
     },
   ]);
 
@@ -73,6 +87,15 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
     }
   }, [messages, loadingAi, aiError]);
+
+  useEffect(() => {
+    if (pendingAiPrompt && triggeredPromptRef.current !== pendingAiPrompt) {
+      triggeredPromptRef.current = pendingAiPrompt;
+      setActivePanel('avie');
+      sendToAvie(pendingAiPrompt, 'chat');
+      onClearPendingPrompt?.();
+    }
+  }, [pendingAiPrompt]);
 
   const sendToAvie = async (promptText: string, mode: 'chat' | 'regenerate' = 'chat') => {
     if (!promptText.trim() || loadingAi) return;
@@ -204,7 +227,7 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
           </p>
         </div>
 
-        {/* Event switcher tabs */}
+        {/* Event switcher tabs + New Event button */}
         <div className="flex flex-wrap items-center gap-2">
           {events.map((evt) => (
             <button
@@ -220,6 +243,19 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
               {evt.name}
             </button>
           ))}
+          {onStartNewEvent && !isNewDraft && (
+            <button
+              type="button"
+              onClick={() => {
+                setActivePanel('avie');
+                onStartNewEvent();
+              }}
+              className="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#FF4E8D] text-white hover:bg-[#E03572] transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Event</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -236,6 +272,18 @@ export const AvieWorkspace: React.FC<AvieWorkspaceProps> = ({
           activeEvent={activeEvent}
           onBack={() => setActivePanel('avie')}
           onUpdateEvent={onUpdateEvent}
+          onPlanWithAvie={(preset) => {
+            setActivePanel('avie');
+            if (onPlanFromNextEvent) {
+              onPlanFromNextEvent(preset);
+            } else {
+              sendToAvie(preset.aiPrompt, 'chat');
+            }
+          }}
+          onStartNewWithAvie={() => {
+            setActivePanel('avie');
+            onStartNewEvent?.();
+          }}
         />
       ) : (
         /* Main 3-Column PDF Workspace: Avie Chat | Live Invitation Card | 3x3 Continue Grid */

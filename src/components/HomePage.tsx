@@ -11,6 +11,7 @@ interface HomePageProps {
   user: UserProfile | null;
   foundingVendorsCount: number;
   onOpenEventInAi: (eventId: string) => void;
+  onStartNewEventInAi: () => void;
   onNavigate: (page: PageView) => void;
   onSelectOtherLanguage: (lang: LanguageOption) => void;
   onSelectPlan: (tier: PlanTier) => Promise<void> | void;
@@ -22,6 +23,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   user,
   foundingVendorsCount,
   onOpenEventInAi,
+  onStartNewEventInAi,
   onNavigate,
   onSelectOtherLanguage,
   onSelectPlan,
@@ -48,7 +50,7 @@ export const HomePage: React.FC<HomePageProps> = ({
           <div className="flex items-center gap-4">
             <button
               type="button"
-              onClick={() => onNavigate('explore')}
+              onClick={() => onNavigate('next-event')}
               className="inline-flex items-center gap-2.5 text-sm font-semibold text-[#5C122B] hover:text-[#7A1032] underline underline-offset-4 cursor-pointer whitespace-nowrap"
             >
               {/* Colorful party balloons mini SVG matching PDF Page 2 */}
@@ -78,34 +80,37 @@ export const HomePage: React.FC<HomePageProps> = ({
 
         {/* 3 Active Event Cards + '+' Card (PDF Page 2) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_130px] gap-6 items-stretch">
-          {events.slice(0, 3).map((evt) => (
-            <button
-              key={evt.id}
-              type="button"
-              onClick={() => onOpenEventInAi(evt.id)}
-              className="bg-white rounded-3xl p-4 aventor-card-shadow text-left hover:-translate-y-1 transition-transform duration-150 cursor-pointer group flex flex-col justify-between"
-            >
-              <InvitationCard invitation={evt.invitation} compact />
-              <div className="mt-3 flex items-center justify-between px-1">
-                <div>
-                  <p className="font-display-sans font-extrabold text-sm text-[#160C10] group-hover:text-[#7A1032]">
-                    {evt.name}
-                  </p>
-                  <p className="text-xs text-[#5C3A45]">
-                    {evt.invitation.monthYear} · {evt.invitedContactIds.length} invited
-                  </p>
+          {events
+            .filter((e) => e.id !== 'evt-new-draft')
+            .slice(0, 3)
+            .map((evt) => (
+              <button
+                key={evt.id}
+                type="button"
+                onClick={() => onOpenEventInAi(evt.id)}
+                className="bg-white rounded-3xl p-4 aventor-card-shadow text-left hover:-translate-y-1 transition-transform duration-150 cursor-pointer group flex flex-col justify-between"
+              >
+                <InvitationCard invitation={evt.invitation} compact />
+                <div className="mt-3 flex items-center justify-between px-1">
+                  <div>
+                    <p className="font-display-sans font-extrabold text-sm text-[#160C10] group-hover:text-[#7A1032]">
+                      {evt.name}
+                    </p>
+                    <p className="text-xs text-[#5C3A45]">
+                      {evt.invitation.monthYear} · {evt.invitedContactIds.length} invited
+                    </p>
+                  </div>
+                  <span className="w-8 h-8 rounded-full bg-[#FFF0F4] text-[#FF4E8D] flex items-center justify-center group-hover:bg-[#FF4E8D] group-hover:text-white transition-colors shrink-0">
+                    <ArrowRight className="w-4 h-4" />
+                  </span>
                 </div>
-                <span className="w-8 h-8 rounded-full bg-[#FFF0F4] text-[#FF4E8D] flex items-center justify-center group-hover:bg-[#FF4E8D] group-hover:text-white transition-colors shrink-0">
-                  <ArrowRight className="w-4 h-4" />
-                </span>
-              </div>
-            </button>
-          ))}
+              </button>
+            ))}
 
-          {/* '+' Create New Event Card */}
+          {/* '+' Create New Event Card -> straight to Avie AI generation tab */}
           <button
             type="button"
-            onClick={() => onNavigate('ai')}
+            onClick={onStartNewEventInAi}
             aria-label="Create new event with Avie AI"
             className="h-full min-h-[140px] rounded-3xl bg-white/60 border-2 border-dashed border-white hover:bg-white hover:border-[#FF4E8D] transition-all flex flex-col items-center justify-center gap-2 p-4 cursor-pointer group"
           >

@@ -5,17 +5,20 @@ import {
   CATERING_SPREAD_IMG,
   GIFT_BASKET_IMG,
   GIFT_IDEAS_BY_EVENT,
-  LOCAL_AUSTIN_EVENTS,
+  LocalEventItem,
   SAMPLE_CONTACTS,
   VENUE_OPTIONS,
 } from '../data/aventorData';
 import { EventItem, WorkspacePanel } from '../types';
+import { YourNextEventSlide } from './YourNextEventSlide';
 
 interface ExplorePanelsProps {
   panel: WorkspacePanel;
   activeEvent: EventItem;
   onBack: () => void;
   onUpdateEvent: (updated: EventItem) => void;
+  onPlanWithAvie?: (preset: LocalEventItem) => void;
+  onStartNewWithAvie?: () => void;
 }
 
 export const ExplorePanels: React.FC<ExplorePanelsProps> = ({
@@ -23,6 +26,8 @@ export const ExplorePanels: React.FC<ExplorePanelsProps> = ({
   activeEvent,
   onBack,
   onUpdateEvent,
+  onPlanWithAvie,
+  onStartNewWithAvie,
 }) => {
   const [showDoneOverlay, setShowDoneOverlay] = useState(false);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
@@ -529,30 +534,24 @@ export const ExplorePanels: React.FC<ExplorePanelsProps> = ({
     );
   }
 
-  // PDF Page 22: Events Near Me
+  // PDF Page 22: Your NEXT Event! / Events Near Me
   return (
-    <div className="bg-white/60 rounded-3xl p-6 sm:p-8 border border-white">
-      <BackHeader title="YOUR NEXT EVENT! · EVENTS NEAR ME" />
-      <div className="bg-white rounded-3xl p-5 sm:p-7 aventor-card-shadow grid grid-cols-1 md:grid-cols-3 gap-6">
-        {LOCAL_AUSTIN_EVENTS.map((ev) => (
-          <div key={ev.id} className="rounded-2xl overflow-hidden border border-[#FAD1DA]">
-            <div className="aspect-[4/3] overflow-hidden bg-[#FFF0F4]">
-              <img
-                src={ev.image}
-                alt={ev.title}
-                referrerPolicy="no-referrer"
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="p-4 space-y-1">
-              <p className="text-xs font-bold text-[#FF4E8D]">{ev.tag}</p>
-              <h3 className="font-serif-display font-bold text-lg text-[#160C10]">{ev.title}</h3>
-              <p className="text-xs font-semibold text-[#5C122B]">{ev.date}</p>
-              <p className="text-xs text-[#4A2531]">{ev.place}</p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+    <YourNextEventSlide
+      onBack={onBack}
+      onPlanWithAvie={(preset) => {
+        if (onPlanWithAvie) {
+          onPlanWithAvie(preset);
+        } else {
+          onBack();
+        }
+      }}
+      onStartNewWithAvie={() => {
+        if (onStartNewWithAvie) {
+          onStartNewWithAvie();
+        } else {
+          onBack();
+        }
+      }}
+    />
   );
 };
